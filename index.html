@@ -358,7 +358,7 @@ function prompt(q){
 function show(){
   answered=false;
   if(qi>=qs.length)return result();
-  const q=qs[qi],d=q.d,past=d.past[q.t.k];
+  const q=qs[qi],d=q.d,past=d.past[q.t.k],pastAny=!past&&d.past.other;
   let body;
   if(q.t.mc){
     q.opts=options(q);
@@ -372,11 +372,11 @@ function show(){
    <div class="prog"><i style="width:${qi/qs.length*100}%"></i></div>
    <div class="meta"><span>${qi+1} / ${qs.length}</span><span>맞음 ${score}</span></div>
    <article class="card">
-     ${past?`<div class="seal">기출<br>${esc(past.join('·'))}</div>`:''}
+     ${past?`<div class="seal">기출<br>${esc(past.join('·'))}</div>`:pastAny?`<div class="seal">기출<br>${esc(d.past.other.join('·'))}?</div>`:''}
      <p class="hanja">${esc(d.hanja||d.ko)}</p>
      ${d.hanja?'':'<p class="ko">(한자 없음)</p>'}
      <p class="q">${prompt(q)}</p>
-     <span class="tag">${q.t.t} · ${q.t.mc?'보기에서 고르기 (숫자키 1–5)':'직접 쓰기 (Enter로 채점)'}${past?' · 기출에서 같은 내용을 물어봄':''}</span>
+     <span class="tag">${q.t.t} · ${q.t.mc?'보기에서 고르기 (숫자키 1–5)':'직접 쓰기 (Enter로 채점)'}${past?' · 기출에서 같은 내용을 물어봄':pastAny?` · ${esc(d.past.other.join('·'))} 기출에 나온 생약 (무엇을 물었는지는 복원본에 없음)`:''}</span>
      ${body}
      <div id="fb"></div>
    </article>`;
@@ -490,7 +490,7 @@ function renderTable(){
     h+=`<tr class="rd"><td colspan="7">${esc(ROUND_NAMES[r]||r+'회차')}</td></tr>`;
     for(const d of DRUGS.filter(x=>x.round===r)){
       const star=Object.keys(d.past).length?' <span class="st">★</span>':'';
-      h+=`<tr><td>${esc(d.ko)}${star}</td>
+      h+=`<tr><td>${esc(d.ko)}${star}${d.past.other?`<sup>${esc(d.past.other.join('·'))} 기출 · 물은 항목 모름</sup>`:''}</td>
       <td>${esc(d.name)}<span class="hj">${esc(d.hanja||'(한자x)')}</span>${sup(d,'name')}</td>
       <td><i>${esc(d.sci)}</i>${d.sciKo?' ('+esc(d.sciKo)+')':''}${sup(d,'sci')}</td>
       <td>${esc(d.fam)}${sup(d,'fam')}</td>
