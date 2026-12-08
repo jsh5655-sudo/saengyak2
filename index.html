@@ -100,6 +100,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .tbl sup{color:var(--seal);font-size:11px;font-weight:700;margin-inline-start:3px;white-space:nowrap}
 .tbl .rd td{background:var(--sage);font-weight:700;color:var(--green)}
 .tbl .st{color:var(--seal)}
+.tbl .lvl{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:normal}
+.tbl tr.low td{color:var(--mute)}
 @media(max-width:1180px),(pointer:coarse){.tbl{font-size:14px;background:none}.tbl tr{border:1.5px solid var(--line);border-radius:10px;margin-bottom:12px;padding:10px 12px;background:var(--card)}.tbl td{border:0}.tbl td:first-child{font-size:17px;padding-inline-start:0}.tbl td:first-child::before{display:none}.tbl .rd{border:0;background:none;padding:0}.tbl .rd td{padding:4px 0;background:none}.tbl .rd td::before{display:none}}
 @media(max-width:1180px),(pointer:coarse){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 @media(min-width:700px) and (max-width:1180px),(min-width:700px) and (pointer:coarse){.tbl tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.tbl tr{margin-bottom:0}.tbl .rd{grid-column:1/-1}.tbl{font-size:15px}}
@@ -259,14 +261,14 @@ const DRUGS = [
  {id:'hubak',round:2,ko:'후박',hanja:'唐厚朴',name:'Magnoliae Cortex',sci:'Magnolia obovata, Magnolia officinalis',sciKo:'일본목련, 후박',sciAlt:['Magnolia obovata','Magnolia officinalis'],fam:'Magnoliaceae (목련과)',
   comp:'① Neolignan : magnolol, honokiol ② Isoquinoline alkaloid : magnocurarine',keys:[['neolignan'],['magnolol'],['honokiol'],['isoquinolinealkaloid'],['magnocurarine']],
   use:'건위소화약',past:{comp:['24-2'],name:['25-2']}},
- {id:'hanhubak',round:2,ko:'한후박',hanja:'韓厚朴',name:'Machili Cortex',sci:'Machilus thunbergii',sciKo:'',fam:'Lauraceae (녹나무과)',
+ {id:'hanhubak',lvl:'low',round:2,ko:'한후박',hanja:'韓厚朴',name:'Machili Cortex',sci:'Machilus thunbergii',sciKo:'',fam:'Lauraceae (녹나무과)',
   comp:'',keys:[],use:'',past:{}},
  // ===== 3회차 (화류) =====
  {id:'goehwa',round:3,ko:'괴화',hanja:'槐花',name:'Sophorae Flos',sci:'Sophora japonica',sciKo:'회화나무',fam:'Leguminosae (콩과)',
   comp:'Flavonoid : rutin',keys:[['flavonoid'],['rutin']],use:'모세혈관성 지혈약',past:{}},
  {id:'geumeunhwa',round:3,ko:'금은화',hanja:'金銀花',name:'Lonicerae Flos',sci:'Lonicera japonica',sciKo:'인동덩굴',fam:'Caprifoliaceae (인동과)',
   comp:'Iridoid : loganin',keys:[['iridoid'],['loganin']],use:'해열, 해독약',past:{comp:['25-2']}},
- {id:'indong',round:3,ko:'인동',hanja:'忍冬',name:'Lonicerae Folium et Caulis',sci:'Lonicera japonica',sciKo:'인동덩굴',fam:'Caprifoliaceae (인동과)',
+ {id:'indong',lvl:'low',round:3,ko:'인동',hanja:'忍冬',name:'Lonicerae Folium et Caulis',sci:'Lonicera japonica',sciKo:'인동덩굴',fam:'Caprifoliaceae (인동과)',
   comp:'',keys:[],use:'',past:{}},
  {id:'saffron',round:3,ko:'사프란',hanja:'番紅花',name:'Crocus',sci:'Crocus sativus',sciKo:'',fam:'Iridaceae (붓꽃과)',
   comp:'Carotenoid 홍색 색소 : crocin',keys:[['carotenoid'],['crocin']],use:'통경약',past:{name:['24-2'],fam:['25-2']}},
@@ -282,16 +284,48 @@ const DRUGS = [
  {id:'jechungguk',round:3,ko:'제충국',hanja:'除蟲菊',name:'Pyrethri Flos',sci:'Chrysanthemum cinerariaefolium',sciKo:'',fam:'Compositae (국화과)',
   comp:'Pyrethrinoid 살충 성분 : pyrethrin',keys:[['pyrethrinoid'],['pyrethrin']],use:'농업용 살충제',past:{sci:['24-2']}},
  {id:'chamomile',round:3,ko:'카모밀라',hanja:'',name:'Chamomillae Flos',sci:'Matricaria chamomilla',sciKo:'',fam:'Compositae (국화과)',
-  comp:'Sesquiterpene : chamazulene',keys:[['sesquiterpene'],['chamazulene']],use:'진정제, 항염증제',past:{other:['25-2']}},
+  comp:'Sesquiterpene : chamazulene',keys:[['sesquiterpene'],['chamazulene']],use:'진정제, 항염증제',past:{use:['25-2']}},
+ // ===== 4회차 (화류 · 목류) =====
+ {"id": "hagocho", "round": 4, "ko": "하고초", "hanja": "夏枯草", "name": "Prunellae Spica", "sci": "Prunella vulgaris var. lilacina", "sciKo": "꿀풀", "fam": "Labiatae (꿀풀과)", "comp": "Triterpenoid : ursolic acid, oleanolic acid", "keys": [["triterpenoid"], ["ursolicacid"], ["oleanolicacid"]], "use": "갑상선염증", "past": {"fam": ["24-2"]}},
+ {"id": "honghwa", "round": 4, "ko": "홍화", "hanja": "紅花", "name": "Carthami Flos", "sci": "Carthamus tinctorius", "sciKo": "잇꽃", "fam": "Compositae (국화과)", "comp": "Chalcone : carthamin (홍색색소), safflor yellow (황색색소), safflomin", "keys": [["chalcone"], ["carthamin"], ["saffloryellow"], ["safflomin"]], "use": "통경, 정혈약", "past": {"sci": ["24-2"], "test": ["25-2"]}, "test": "모관분석법 (여과지) — 아래쪽 carthamin, 위쪽 safflor yellow 분리", "etc": "확인시험: 모관분석법 (여과지) — 아래쪽 carthamin, 위쪽 safflor yellow 분리", "etcPast": "test"},
+ {"id": "gomok", "round": 4, "ko": "고목", "hanja": "苦木", "name": "Picrasmae Lignum", "sci": "Picrasma quassioides", "sciKo": "소태나무", "fam": "Simaroubaceae (소태나무과)", "comp": "Quassinoid : picrasin", "keys": [["quassinoid"], ["picrasin"]], "use": "고미건위약", "past": {}},
+ {"id": "moktong", "round": 4, "ko": "목통", "hanja": "木通", "name": "Akebiae Caulis", "sci": "Akebia quinata", "sciKo": "으름덩굴", "fam": "Lardizabalaceae (으름덩굴과)", "comp": "Saponin : akeboside", "keys": [["saponin"], ["akeboside"]], "use": "소염성 이뇨", "past": {}},
+ {"id": "somok", "round": 4, "ko": "소목", "hanja": "蘇木", "name": "Sappan Lignum", "sci": "Caesalpinia sappan", "sciKo": "", "fam": "Leguminosae (콩과)", "comp": "Homoisoflavonoid : brazilin, hematein", "keys": [["homoisoflavonoid"], ["brazilin"], ["hematein"]], "use": "어혈제 (구어혈)", "past": {}},
+ // ===== 5회차 (수지류 · 엑스류 · 은화식물류) =====
+ {"id": "songji", "round": 5, "ko": "송지", "hanja": "松脂", "name": "Resina Pini", "sci": "Pinus", "sciKo": "", "fam": "Pinaceae (소나무과)", "comp": "", "keys": [], "use": "", "past": {}, "lvl": "low"},
+ {"id": "ansikhyang", "round": 5, "ko": "안식향", "hanja": "安息香", "name": "Benzoinum", "sci": "Styrax benzoin", "sciKo": "", "fam": "Styracaceae (때죽나무과)", "comp": "", "keys": [], "use": "", "past": {}, "lvl": "low"},
+ {"id": "yuhyang", "round": 5, "ko": "유향", "hanja": "乳香", "name": "Olibanum", "sci": "Boswellia carterii", "sciKo": "", "fam": "Burseraceae (감람과)", "comp": "", "keys": [], "use": "", "past": {}, "lvl": "low"},
+ {"id": "aseonyak", "round": 5, "ko": "아선약", "hanja": "阿仙藥", "name": "Gambir", "sci": "Uncaria gambir", "sciKo": "아선약나무", "fam": "Rubiaceae (꼭두서니과)", "comp": "Catechin : (+)-catechin, (-)-epicatechin", "keys": [["catechin"], ["epicatechin"]], "use": "수렴성지사약, 구강청량제", "past": {}},
+ {"id": "nohoe", "round": 5, "ko": "노회", "hanja": "蘆薈", "name": "Aloe", "sci": "Aloe barbadensis", "sciKo": "", "fam": "Liliaceae (백합과)", "comp": "① Anthrone C-glycoside : barbaloin ② Anthraquinone : aloe-emodin", "keys": [["anthronecglycoside", "anthrone"], ["barbaloin"], ["anthraquinone"], ["aloeemodin"]], "use": "완하약", "past": {"use": ["25-2"]}, "test": "Schoutelen 반응 — anthrone·anthranol형 화합물 확인", "etc": "확인시험: Schoutelen 반응 — anthrone·anthranol형 화합물 확인"},
+ {"id": "obaeja", "round": 5, "ko": "오배자", "hanja": "五倍子", "name": "Galla Rhois", "sci": "Rhus javanica", "sciKo": "붉나무", "fam": "Anacardiaceae (옻나무과)", "comp": "Gallotannin", "keys": [["gallotannin"]], "use": "수렴지사", "past": {"sci": ["25-2"]}, "test": "FeCl₃ 시액 → 남색 (tannin 확인)", "etc": "확인시험: FeCl₃ 시액 → 남색 (tannin 확인)"},
+ {"id": "curare", "round": 5, "ko": "큐라레", "hanja": "", "name": "Curare", "sci": "Chondrodendron tomentosum", "sciKo": "", "fam": "Menispermaceae (방기과)", "comp": "Bisbenzyltetrahydroisoquinoline alkaloid : tubocurarine", "keys": [["bisbenzyltetrahydroisoquinolinealkaloid", "bisbenzylisoquinoline"], ["tubocurarine"]], "use": "말초성근이완약", "past": {"fam": ["24-2"]}},
+ {"id": "apyeon", "round": 5, "ko": "아편가루", "hanja": "阿片末", "name": "Pulvis Opii", "sci": "Papaver somniferum", "sciKo": "양귀비", "fam": "Papaveraceae (양귀비과)", "comp": "① Phenanthrene alkaloid : morphine, codeine ② Isoquinoline alkaloid : papaverine", "keys": [["phenanthrenealkaloid"], ["morphine"], ["codeine"], ["isoquinolinealkaloid"], ["papaverine"]], "use": "진통, 진경, 진해", "past": {"comp": ["25-2"]}, "test": "meconic acid 이용 (아편에만 존재)", "etc": "확인시험: meconic acid 이용 (아편에만 존재)"},
+ {"id": "dongchung", "round": 5, "ko": "동충하초", "hanja": "冬蟲夏草", "name": "Cordyceps", "sci": "Cordyceps sinensis", "sciKo": "동충하초균", "fam": "Hypocreaceae (맥각균과)", "comp": "", "keys": [], "use": "", "past": {}, "lvl": "part", "only": ["name", "sci", "fam"]},
+ {"id": "maekgak", "round": 5, "ko": "맥각", "hanja": "麥角", "name": "Secale Cornutum / Ergota", "sci": "Claviceps purpurea", "sciKo": "맥각균", "fam": "Hypocreaceae (맥각균과)", "comp": "Indole alkaloid : ergometrine (ergobasine), ergotamine", "keys": [["indolealkaloid"], ["ergometrine", "ergobasine"], ["ergotamine"]], "use": "진통촉진, 지혈약", "past": {"sci": ["24-2", "25-2"]}},
+ // ===== 6회차 (은화식물류 · 동물류 · 유지류) =====
+ {"id": "bokryeong", "round": 6, "ko": "복령", "hanja": "茯苓", "name": "Poria Sclerotium", "sci": "Poria cocos", "sciKo": "", "fam": "Polyporaceae (구멍장이버섯과)", "comp": "다당체 : pachyman", "keys": [["다당체", "polysaccharide"], ["pachyman"]], "use": "건위, 이뇨", "past": {"fam": ["24-2"], "sci": ["25-2"]}},
+ {"id": "yeongji", "round": 6, "ko": "영지", "hanja": "靈芝", "name": "Ganoderma", "sci": "Ganoderma lucidum", "sciKo": "", "fam": "Polyporaceae (구멍장이버섯과)", "comp": "", "keys": [], "use": "", "past": {}, "lvl": "part", "only": ["name", "fam"]},
+ {"id": "ganyu", "round": 6, "ko": "간유", "hanja": "肝油", "name": "Oleum Jecoris", "sci": "Gadus macrocephalus", "sciKo": "대구", "fam": "Gadidae (대구어과)", "comp": "retinol (vitamin A)", "keys": [["retinol", "vitamina"]], "use": "", "past": {}, "test": "Carr-Price 반응 — vitamin A 확인", "etc": "확인시험: Carr-Price 반응 — vitamin A 확인"},
+ {"id": "kkul", "round": 6, "ko": "꿀", "hanja": "蜂蜜", "name": "Mel", "sci": "Apis mellifera", "sciKo": "양꿀벌", "fam": "Apidae (꿀벌과)", "comp": "당류 : invertose", "keys": [["당류", "sugar"], ["invertose"]], "use": "", "past": {}, "lvl": "part", "only": ["comp"]},
+ {"id": "nokyong", "round": 6, "ko": "녹용", "hanja": "鹿茸", "name": "Cervi Parvum Cornu", "sci": "Cervus nippon", "sciKo": "매화록", "fam": "Cervidae (사슴과)", "comp": "lysophosphatidylcholine (LPC)", "keys": [["lysophosphatidylcholine", "lpc"]], "use": "강장, 보혈", "past": {"name": ["24-2"]}},
+ {"id": "sahyang", "round": 6, "ko": "사향", "hanja": "麝香", "name": "Moschus", "sci": "Moschus moschiferus", "sciKo": "사향노루", "fam": "Moschidae (사향노루과)", "comp": "향기 성분 : muscone", "keys": [["muscone"]], "use": "흥분, 강심, 강장", "past": {}},
+ {"id": "sangpyocho", "round": 6, "ko": "상표초", "hanja": "桑螵蛸", "name": "Mantidis Ootheca", "sci": "Paratenodera sinensis", "sciKo": "사마귀", "fam": "Mantidae (사마귀과)", "comp": "", "keys": [], "use": "", "past": {}, "lvl": "low"},
+ {"id": "seomsu", "round": 6, "ko": "섬수", "hanja": "蟾酥", "name": "Bufonis Venenum", "sci": "Bufo bufo gargarizans", "sciKo": "두꺼비", "fam": "Bufonidae (두꺼비과)", "comp": "Bufadienolide계 강심 steroid : bufotoxin", "keys": [["bufadienolide"], ["bufotoxin"]], "use": "강심, 이뇨", "past": {}},
+ {"id": "uhwang", "round": 6, "ko": "우황", "hanja": "牛黃", "name": "Bovis Calculus", "sci": "Bos taurus var. domesticus", "sciKo": "소", "fam": "Bovidae (소과)", "comp": "Bile acid : cholic acid", "keys": [["bileacid", "담즙산"], ["cholicacid"]], "use": "강심, 진정", "past": {"name": ["24-2"]}, "test": "L-B 반응 (무수초산 + 황산) — 담즙산·스테로이드성 성분 확인", "etc": "확인시험: L-B 반응 (무수초산 + 황산) — 담즙산·스테로이드성 성분 확인"},
+ {"id": "ungdam", "round": 6, "ko": "웅담", "hanja": "熊膽", "name": "Fel Ursi", "sci": "Ursus arctos", "sciKo": "불곰", "fam": "Ursidae (곰과)", "comp": "담즙산 : tauro-ursodeoxycholic acid (UDCA)", "keys": [["담즙산", "bileacid"], ["tauroursodeoxycholicacid", "udca"]], "use": "이담, 소염", "past": {}},
+ {"id": "myeonsilyu", "round": 6, "ko": "면실유", "hanja": "綿實油", "name": "Oleum Gossypii", "sci": "Gossypium herbaceum", "sciKo": "흰꽃목화", "fam": "Malvaceae (아욱과)", "comp": "Sesquiterpene dimer : gossypol", "keys": [["sesquiterpenedimer", "sesquiterpene"], ["gossypol"]], "use": "", "past": {}, "test": "Halphen 반응 — sterculic acid 확인", "etc": "확인시험: Halphen 반응 — sterculic acid 확인"},
+ {"id": "chamgireum", "round": 6, "ko": "참기름", "hanja": "胡麻油", "name": "Oleum Sesami", "sci": "Sesamum indicum", "sciKo": "참깨", "fam": "Pedaliaceae (참깨과)", "comp": "Lignan : sesamin", "keys": [["lignan"], ["sesamin"]], "use": "", "past": {}, "test": "Baudouin 반응 — 참기름 확인", "etc": "확인시험: Baudouin 반응 — 참기름 확인"},
 ];
 const DEFAULT_ON = ['daeyeop','digitalis','senna','jaborandi'];
 // 오답 보기용 추가 풀
 const EXTRA = {
- name:['Belladonnae Folium','Uvae Ursi Folium','Menthae Herba','Rhei Rhizoma','Ginseng Radix','Coptidis Rhizoma','Phellodendri Cortex','Magnoliae Cortex','Mori Radicis Cortex','Aloe'],
+ name:['Belladonnae Folium','Uvae Ursi Folium','Menthae Herba','Rhei Rhizoma','Ginseng Radix','Coptidis Rhizoma','Phellodendri Cortex','Magnoliae Cortex','Mori Radicis Cortex'],
  fam:['Labiatae (꿀풀과)','Umbelliferae (산형과)','Ranunculaceae (미나리아재비과)','Araliaceae (두릅나무과)','Solanaceae (가지과)','Rubiaceae (꼭두서니과)','Compositae (국화과)','Magnoliaceae (목련과)','Polygonaceae (마디풀과)','Ericaceae (진달래과)'],
- use:['해열, 진통약','거담, 진해약','소화기성 궤양치료약','보혈강장','이뇨약','부교감신경 차단약(산동)'],
- test:['Liebermann-Burchard 반응 — triterpenoid saponin 확인','Borntrager 반응 — anthraquinone 확인','Vitali 반응 — tropane alkaloid 확인','Murexide 반응 — purine(caffeine) 확인','기포시험 — saponin 확인','Dragendorff 시액 — alkaloid 확인'],
+ use:['해열, 진통약','거담, 진해약','소화기성 궤양치료약','이뇨약','부교감신경 차단약(산동)'],
+ test:['Borntrager 반응 — anthraquinone 확인','Vitali 반응 — tropane alkaloid 확인','Murexide 반응 — purine(caffeine) 확인','기포시험 — saponin 확인','Dragendorff 시액 — alkaloid 확인'],
 };
+const LVL={part:'일부',low:'참고'};
+const LVL_NOTE=d=>d.lvl==='low'?'참고 · 검은 글씨':d.lvl==='part'?'일부만 · '+(d.only||[]).map(k=>({name:'생약명',sci:'학명',fam:'과명',comp:'성분',use:'응용',test:'확인시험'})[k]).join('·'):'';
 const TYPES = [
  {k:'name',t:'생약명',mc:true},{k:'sci',t:'학명',mc:false},{k:'fam',t:'과명',mc:true},
  {k:'comp',t:'성분',mc:false},{k:'use',t:'응용',mc:true},{k:'test',t:'확인시험',mc:true},
@@ -321,14 +355,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().replace(/[\s\-_:,.()（）·①②③④⑤=]/g,'');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const has=(d,k)=>k==='test'?!!d.test:k==='use'?!!d.use:k==='comp'?!!d.comp:true;
+const has=(d,k)=>(!d.only||d.only.includes(k))&&(k==='test'?!!d.test:k==='use'?!!d.use:k==='comp'?!!d.comp:true);
 
 function renderChips(){
   const rs=[...new Set(DRUGS.map(d=>d.round))];
   $('#qrounds').innerHTML=ROUNDS.map(r=>`<button class="chip" data-qr="${r}" aria-pressed="${qround===r}">${r}회차${sess['r'+r]?' <small>· 푸는 중</small>':''}</button>`).join('');
   const S=sess[roundKey()];const rb=$('#resume');rb.hidden=!S;if(S)rb.innerHTML=`이어서 풀기 <small>${S.qi+1}/${S.keys.length}</small>`;
   $('#start').className=S?'btn ghost':'btn';
-  $('#drugs').innerHTML=DRUGS.filter(inRound).map(d=>`<button class="chip" data-d="${d.id}" aria-pressed="${on.has(d.id)}">${esc(d.ko)}${Object.keys(d.past).length?'<span class="st">★</span>':''}</button>`).join('');
+  $('#drugs').innerHTML=DRUGS.filter(inRound).map(d=>`<button class="chip" data-d="${d.id}" aria-pressed="${on.has(d.id)}">${esc(d.ko)}${Object.keys(d.past).length?'<span class="st">★</span>':''}${LVL[d.lvl]?`<small>${LVL[d.lvl]}</small>`:''}</button>`).join('');
   $('#types').innerHTML=TYPES.map(t=>`<button class="chip" data-t="${t.k}" aria-pressed="${typesOn.has(t.k)}">${t.t} <small>${t.mc?'객관식':'주관식'}</small></button>`).join('');
   const n=build(false).length,w=build(true).length;
   $('#count').textContent=`${n}문제 · 틀렸던 문제 ${w}개`;
@@ -344,7 +378,8 @@ function build(onlyWrong){
 }
 function options(q){
   const k=q.t.k,right=q.d[k];
-  const pool=[...new Set([...DRUGS.map(x=>x[k]).filter(Boolean),...EXTRA[k]])].filter(x=>x!==right);
+  const sem=x=>String(x).replace(/\([^)]*\)/g,'').replace(/[\s,·/약제]/g,''); // 뜻이 같은 보기(강심이뇨약 = 강심, 이뇨) 제외
+  const pool=[...new Set([...DRUGS.map(x=>x[k]).filter(Boolean),...EXTRA[k]])].filter(x=>x!==right&&sem(x)!==sem(right));
   return shuffle([right,...shuffle(pool).slice(0,4)]);
 }
 function start(onlyWrong){
@@ -478,7 +513,7 @@ document.addEventListener('click',e=>{const id=e.target.id;
 function resetBtn(){$('#resetRow').innerHTML='<button class="btn ghost" id="resetAsk">기록 초기화</button>'}
 renderWrong();
 // ===== 생약표 =====
-const ROUND_NAMES={1:'기말 1회차 — 엽류 · 피류',2:'기말 2회차 — 피류',3:'기말 3회차 — 화류'};
+const ROUND_NAMES={1:'기말 1회차 — 엽류 · 피류',2:'기말 2회차 — 피류',3:'기말 3회차 — 화류',4:'기말 4회차 — 화류 · 목류',5:'기말 5회차 — 수지류 · 엑스류 · 은화식물류',6:'기말 6회차 — 은화식물류 · 동물류 · 유지류'};
 let tblRound=store.get('sq-round','all');
 const sup=(d,k)=>d.past[k]?`<sup>${esc(d.past[k].join('·'))} 기출</sup>`:'';
 function renderTable(){
@@ -490,7 +525,7 @@ function renderTable(){
     h+=`<tr class="rd"><td colspan="7">${esc(ROUND_NAMES[r]||r+'회차')}</td></tr>`;
     for(const d of DRUGS.filter(x=>x.round===r)){
       const star=Object.keys(d.past).length?' <span class="st">★</span>':'';
-      h+=`<tr><td>${esc(d.ko)}${star}${d.past.other?`<sup>${esc(d.past.other.join('·'))} 기출 · 물은 항목 모름</sup>`:''}</td>
+      h+=`<tr${d.lvl==='low'?' class="low"':''}><td>${esc(d.ko)}${star}${d.lvl?`<span class="lvl">${esc(LVL_NOTE(d))}</span>`:''}${d.past.other?`<sup>${esc(d.past.other.join('·'))} 기출 · 물은 항목 모름</sup>`:''}</td>
       <td>${esc(d.name)}<span class="hj">${esc(d.hanja||'(한자x)')}</span>${sup(d,'name')}</td>
       <td><i>${esc(d.sci)}</i>${d.sciKo?' ('+esc(d.sciKo)+')':''}${sup(d,'sci')}</td>
       <td>${esc(d.fam)}${sup(d,'fam')}</td>
