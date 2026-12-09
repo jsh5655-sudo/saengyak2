@@ -431,6 +431,8 @@ function mark(ok,q){
   answered=true;
   if(ok){score++;delete wrong[q.key]}else{wrong[q.key]=(wrong[q.key]||0)+1;missed.push(q)}
   const h=hist[q.key]||(hist[q.key]={w:0,c:0});ok?h.c++:h.w++;
+  if(!ok&&has(q.d,q.t.k)&&!conf.has(q.key)){conf.add(q.key);store.set('sq-conf',[...conf]); // 틀리면 생약표 헷갈림 칸 자동 체크
+    const b=document.querySelector(`[data-c="${q.key}"]`);if(b){b.setAttribute('aria-pressed',true);b.textContent='☑'}renderConf()}
   store.set('sq-wrong',wrong);store.set('sq-hist',hist);renderWrong();saveSess();
 }
 function feedback(ok,q,extra=''){
