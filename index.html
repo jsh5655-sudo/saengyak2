@@ -100,7 +100,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .tbl sup{color:var(--seal);font-size:11px;font-weight:700;margin-inline-start:3px;white-space:nowrap}
 .tbl .rd td{background:var(--sage);font-weight:700;color:var(--green)}
 .tbl .st{color:var(--seal)}
-.conf{min-width:44px;min-height:44px;margin:-10px 4px -10px -8px;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;vertical-align:middle}.conf[aria-pressed=true]{color:var(--seal)}
+.conf{min-width:36px;min-height:36px;margin:-8px 2px -8px -6px;padding:0;border:0;background:none;font-size:19px;line-height:1;color:var(--mute);cursor:pointer;vertical-align:middle}.conf[aria-pressed=true]{color:var(--seal)}
 .tbl .lvl{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:normal}
 .tbl tr.low td{color:var(--mute)}
 @media(max-width:1180px),(pointer:coarse){.tbl{font-size:14px;background:none}.tbl tr{border:1.5px solid var(--line);border-radius:10px;margin-bottom:12px;padding:10px 12px;background:var(--card)}.tbl td{border:0}.tbl td:first-child{font-size:17px;padding-inline-start:0}.tbl td:first-child::before{display:none}.tbl .rd{border:0;background:none;padding:0}.tbl .rd td{padding:4px 0;background:none}.tbl .rd td::before{display:none}}
@@ -177,7 +177,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <p class="sub">회차별 써머리 정리 · <span style="color:var(--seal)">★</span> 기출 생약, 작은 표시는 기출된 항목</p>
   <div class="chips" id="rounds" style="margin-top:16px"></div>
   <div class="qbtns"><button class="btn" id="confStart">헷갈림 체크한 것 테스트</button><button class="btn ghost" id="confClear">체크 전부 해제</button></div>
-  <p class="sub qcount">이름 옆 ☐를 눌러 헷갈리는 생약을 체크하세요 · 테스트는 전부 주관식</p>
+  <p class="sub qcount">칸마다 ☐를 눌러 헷갈리는 항목(생약명·학명·과명·성분·응용·확인시험)을 체크하세요 · 테스트는 전부 주관식</p>
 </div></header>
 <div class="band"><div class="wrap wide"><table class="stack tbl" id="tbl"></table></div></div>
 </section>
@@ -535,10 +535,11 @@ renderWrong();
 const ROUND_NAMES={1:'기말 1회차 — 엽류 · 피류',2:'기말 2회차 — 피류',3:'기말 3회차 — 화류',4:'기말 4회차 — 화류 · 목류',5:'기말 5회차 — 수지류 · 엑스류 · 은화식물류',6:'기말 6회차 — 은화식물류 · 동물류 · 유지류'};
 let tblRound=store.get('sq-round','all');
 const sup=(d,k)=>d.past[k]?`<sup>${esc(d.past[k].join('·'))} 기출</sup>`:'';
-let conf=new Set(store.get('sq-conf',[]));
-function confQs(){const out=[];for(const d of DRUGS){if(!conf.has(d.id))continue;for(const t of TYPES){if(!has(d,t.k))continue;out.push({d,t,key:d.id+':'+t.k,typed:true})}}return out}
-function renderConf(){const n=[...conf].filter(id=>DRUGS.some(d=>d.id===id)).length,S=sess.conf;
-  $('#confStart').textContent=S?`이어서 풀기 (${S.qi+1}/${S.keys.length})`:`헷갈림 체크한 것 테스트 (${n}개 · ${confQs().length}문제)`;$('#confStart').disabled=!n&&!S;$('#confClear').disabled=!n}
+let conf=new Set(store.get('sq-conf',[]).flatMap(x=>x.includes(':')?[x]:TYPES.map(t=>x+':'+t.k)));
+const cb=(d,k)=>has(d,k)?`<button class="conf" data-c="${d.id}:${k}" aria-pressed="${conf.has(d.id+':'+k)}" aria-label="헷갈림 체크">${conf.has(d.id+':'+k)?'☑':'☐'}</button>`:'';
+function confQs(){return [...conf].map(k=>fromKey(k)).filter(Boolean).map(q=>(q.typed=true,q))}
+function renderConf(){const n=confQs().length,S=sess.conf;
+  $('#confStart').textContent=S?`이어서 풀기 (${S.qi+1}/${S.keys.length})`:`헷갈림 체크한 것 테스트 (${n}문제 · 주관식)`;$('#confStart').disabled=!n&&!S;$('#confClear').disabled=!n}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');
   if(c){const id=c.dataset.c;conf.has(id)?conf.delete(id):conf.add(id);store.set('sq-conf',[...conf]);c.setAttribute('aria-pressed',conf.has(id));c.textContent=conf.has(id)?'☑':'☐';renderConf();return}
   if(e.target.id==='confStart'){if(sess.conf)resume('conf');else{mode='conf';qs=shuffle(confQs());qi=0;score=0;missed=[];go('quiz');show();setTimeout(()=>$('#stage').scrollIntoView({behavior:'smooth',block:'start'}),250)}}
@@ -552,13 +553,13 @@ function renderTable(){
     h+=`<tr class="rd"><td colspan="7">${esc(ROUND_NAMES[r]||r+'회차')}</td></tr>`;
     for(const d of DRUGS.filter(x=>x.round===r)){
       const star=Object.keys(d.past).length?' <span class="st">★</span>':'';
-      h+=`<tr${d.lvl==='low'?' class="low"':''}><td><button class="conf" data-c="${d.id}" aria-pressed="${conf.has(d.id)}" aria-label="헷갈림 체크">${conf.has(d.id)?'☑':'☐'}</button>${esc(d.ko)}${star}${d.lvl?`<span class="lvl">${esc(LVL_NOTE(d))}</span>`:''}${d.past.other?`<sup>${esc(d.past.other.join('·'))} 기출 · 물은 항목 모름</sup>`:''}</td>
-      <td>${esc(d.name)}<span class="hj">${esc(d.hanja||'(한자x)')}</span>${sup(d,'name')}</td>
-      <td><i>${esc(d.sci)}</i>${d.sciKo?' ('+esc(d.sciKo)+')':''}${sup(d,'sci')}</td>
-      <td>${esc(d.fam)}${sup(d,'fam')}</td>
-      <td>${esc(d.comp)}${sup(d,'comp')}</td>
-      <td>${esc(d.use)}${sup(d,'use')}</td>
-      <td>${esc(d.etc||'')}${d.etcPast?sup(d,d.etcPast):''}</td></tr>`;}}
+      h+=`<tr${d.lvl==='low'?' class="low"':''}><td>${esc(d.ko)}${star}${d.lvl?`<span class="lvl">${esc(LVL_NOTE(d))}</span>`:''}${d.past.other?`<sup>${esc(d.past.other.join('·'))} 기출 · 물은 항목 모름</sup>`:''}</td>
+      <td>${cb(d,'name')}${esc(d.name)}<span class="hj">${esc(d.hanja||'(한자x)')}</span>${sup(d,'name')}</td>
+      <td>${cb(d,'sci')}<i>${esc(d.sci)}</i>${d.sciKo?' ('+esc(d.sciKo)+')':''}${sup(d,'sci')}</td>
+      <td>${cb(d,'fam')}${esc(d.fam)}${sup(d,'fam')}</td>
+      <td>${cb(d,'comp')}${esc(d.comp)}${sup(d,'comp')}</td>
+      <td>${cb(d,'use')}${esc(d.use)}${sup(d,'use')}</td>
+      <td>${cb(d,'test')}${esc(d.etc||'')}${d.etcPast?sup(d,d.etcPast):''}</td></tr>`;}}
   $('#tbl').innerHTML=h+'</tbody>';renderConf();
   document.querySelectorAll('#tbl tr:not(.rd) td').forEach((c,i)=>c.dataset.l=L[i%7]);
 }
