@@ -100,6 +100,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .tbl sup{color:var(--seal);font-size:11px;font-weight:700;margin-inline-start:3px;white-space:nowrap}
 .tbl .rd td{background:var(--sage);font-weight:700;color:var(--green)}
 .tbl .st{color:var(--seal)}
+.confq[aria-pressed=true]{border-color:var(--seal);color:var(--seal)}
+@media(max-width:600px){.fb .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.fb .row #next{grid-column:1/-1}.fb .row .btn{white-space:nowrap;padding:10px 8px}.fb .row .btn:last-child:nth-child(2){grid-column:1/-1}}
 .conf{min-width:36px;min-height:36px;margin:-8px 2px -8px -6px;padding:0;border:0;background:none;font-size:19px;line-height:1;color:var(--mute);cursor:pointer;vertical-align:middle}.conf[aria-pressed=true]{color:var(--seal)}
 .tbl .lvl{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:normal}
 .tbl tr.low td{color:var(--mute)}
@@ -442,7 +444,8 @@ function feedback(ok,q,extra=''){
     <div class="ans">정답: <b>${esc(full)}</b></div>${extra}
     <div class="hint">${esc(d.hanja?d.hanja+' = '+d.ko:d.ko)} · ${esc(d.name)}</div>
     <div class="row"><button class="btn" id="next">${qi+1<qs.length?'다음 문제':'결과 보기'} (Enter)</button>
-    ${!ok&&!isMC(q)?'<button class="btn ghost" id="override">맞은 걸로 하기</button>':''}</div></div>`;
+    ${!ok&&!isMC(q)?'<button class="btn ghost" id="override">맞은 걸로 하기</button>':''}
+    <button class="btn ghost confq" id="confq" aria-pressed="${conf.has(q.key)}">${conf.has(q.key)?'☑ 헷갈림 체크됨':'☐ 헷갈렸음'}</button></div></div>`;
   $('#next').focus();
 }
 function pick(i){
@@ -539,6 +542,10 @@ let tblRound=store.get('sq-round','all');
 const sup=(d,k)=>d.past[k]?`<sup>${esc(d.past[k].join('·'))} 기출</sup>`:'';
 let conf=new Set(store.get('sq-conf',[]).flatMap(x=>x.includes(':')?[x]:TYPES.map(t=>x+':'+t.k)));
 const cb=(d,k)=>has(d,k)?`<button class="conf" data-c="${d.id}:${k}" aria-pressed="${conf.has(d.id+':'+k)}" aria-label="헷갈림 체크">${conf.has(d.id+':'+k)?'☑':'☐'}</button>`:'';
+function setConf(key,on){on?conf.add(key):conf.delete(key);store.set('sq-conf',[...conf]);
+  const b=document.querySelector(`#tbl [data-c="${key}"]`);if(b){b.setAttribute('aria-pressed',on);b.textContent=on?'☑':'☐'}renderConf()}
+document.addEventListener('click',e=>{if(e.target.id!=='confq')return;const q=qs[qi],on=!conf.has(q.key);setConf(q.key,on);
+  e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'☑ 헷갈림 체크됨':'☐ 헷갈렸음'});
 function confQs(){return [...conf].map(k=>fromKey(k)).filter(Boolean).map(q=>(q.typed=true,q))}
 function renderConf(){const n=confQs().length,S=sess.conf;
   $('#confStart').textContent=S?`이어서 풀기 (${S.qi+1}/${S.keys.length})`:`헷갈림 체크한 것 테스트 (${n}문제 · 주관식)`;$('#confStart').disabled=!n&&!S;$('#confClear').disabled=!n}
